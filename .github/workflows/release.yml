@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt
+      - name: Generate icon if missing
+        run: python -c "from pathlib import Path; from tray_icon import ensure_app_icon; ensure_app_icon(Path('app_icon.ico'))"
+      - name: Build portable bundle
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm build_release.spec
+          Copy-Item README.md, LICENSE dist\KakaoSubMonitor\ -Force
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $tag = "${{ github.ref_name }}"
+          Compress-Archive -Path dist\KakaoSubMonitor\* -DestinationPath "release\KakaoSubMonitor-$tag-win64-portable.zip" -Force
+      - name: Upload GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.zip
+          generate_release_notes: true

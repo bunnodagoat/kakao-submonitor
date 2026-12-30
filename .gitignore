@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Build & Release artifacts
+build/
+dist/
+release/
+*.spec.bak
+
+# Local user data & logs
+config.json
+data/
+*.log
+*.tmp
+portable.flag
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
